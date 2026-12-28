@@ -1,0 +1,115 @@
+101 ICON "assets/ReelScale.ico"
+1 VERSIONINFO
+FILEVERSION 0,9,0,0
+PRODUCTVERSION 0,9,0,0
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x0L
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0x0L
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904b0"
+  BEGIN
+   VALUE "FileDescription", "ReelScale - Portable AI Video Restoration"
+   VALUE "FileVersion", "0.9.0"
+   VALUE "InternalName", "ReelScale"
+#ifdef REELSCALE_TERMINAL
+   VALUE "OriginalFilename", "ReelScale-terminal.exe"
+#else
+   VALUE "OriginalFilename", "ReelScale-gui.exe"
+#endif
+   VALUE "ProductName", "ReelScale"
+   VALUE "ProductVersion", "0.9.0"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x409, 1200
+ END
+END
+
+
+102 MENU
+BEGIN
+ POPUP "&File"
+ BEGIN
+  MENUITEM "&Preferences...", 126
+  MENUITEM "Source &information...", 151
+  MENUITEM "&Compare last test", 152
+  MENUITEM "&Pause / resume queue", 153
+  POPUP "Processing p&resets"
+  BEGIN
+   MENUITEM "Fast conversion", 330
+   MENUITEM "General movie", 331
+   MENUITEM "Old VHS / VCD", 332
+   MENUITEM "Classic DVD", 333
+   MENUITEM "Anime restoration", 334
+   MENUITEM "Temporal restoration", 335
+   MENUITEM "Smooth motion", 336
+  END
+  MENUITEM SEPARATOR
+  MENUITEM "&Quit\tAlt+F4", 120
+ END
+ POPUP "&Tools"
+ BEGIN
+  MENUITEM "&Check for tool updates", 113
+  MENUITEM "&Install / update tools...", 114
+  MENUITEM SEPARATOR
+  MENUITEM "Tool &information...", 127
+  MENUITEM "Test &compatibility...", 154
+ END
+ POPUP "&View"
+ BEGIN
+  POPUP "&Theme"
+  BEGIN
+   MENUITEM "Classic retro", 300
+   MENUITEM "Platinum-inspired (Mac OS 8 era)", 301
+  END
+  POPUP "&Color palette"
+  BEGIN
+   MENUITEM "Theme default", 310
+   MENUITEM "Ocean blue", 311
+   MENUITEM "Sage green", 312
+   MENUITEM "Warm sand", 313
+   MENUITEM "Dusty plum", 314
+   MENUITEM "Slate", 315
+  END
+ END
+ POPUP "&Help"
+ BEGIN
+  MENUITEM "&About ReelScale...", 121
+  MENUITEM "&Third-party notices...", 122
+  MENUITEM "&Privacy policy...", 128
+ END
+END
+
+
+103 DIALOGEX 0, 0, 324, 147
+STYLE 0x80C808C0
+CAPTION "ReelScale - Missing tools"
+FONT 9, "Tahoma"
+BEGIN
+ LTEXT "", 125, 12, 10, 300, 110
+ PUSHBUTTON "&Download now", 124, 104, 124, 92, 16
+ DEFPUSHBUTTON "Install &manually / later", 2, 202, 124, 110, 16
+END
+
+104 DIALOGEX 0, 0, 306, 158
+STYLE 0x80C808C0
+CAPTION "ReelScale - Preferences"
+FONT 9, "Tahoma"
+BEGIN
+ LTEXT "Processing priority", -1, 12, 12, 114, 12
+ COMBOBOX 140, 138, 10, 155, 70, 0x50210003
+ LTEXT "CPU threads (per encoder/filter)", -1, 12, 32, 124, 12
+ COMBOBOX 141, 138, 30, 155, 80, 0x50210003
+ LTEXT "NCNN GPU device", -1, 12, 52, 124, 12
+ COMBOBOX 142, 138, 50, 155, 80, 0x50210003
+ LTEXT "NCNN processing jobs", -1, 12, 72, 124, 12
+ COMBOBOX 143, 138, 70, 155, 70, 0x50210003
+ LTEXT "Low and High use below/above-normal Windows process priority. CPU thread counts are targets, not total process limits. NCNN settings affect Real-ESRGAN and RIFE only.", -1, 12, 96, 282, 35
+ DEFPUSHBUTTON "&OK", 1, 155, 135, 66, 16
+ PUSHBUTTON "&Cancel", 2, 227, 135, 66, 16
+END

@@ -1,0 +1,26 @@
+{
+  "files": [
+    "C:\\Videos\\my-video.mp4"
+  ],
+  "settings": {
+    "mode": "Fast",
+    "resolution": "Same as source",
+    "codec": "H265",
+    "encoder": "Auto",
+    "quality": "20",
+    "fps": "Original",
+    "container": "mkv",
+    "audio": "Same as source",
+    "tile": "0",
+    "ai_backend": "Auto",
+    "denoise": false,
+    "sharpen": false,
+    "output": "C:\\Videos\\Enhanced",
+    "priority": "Normal",
+    "cpu_threads": "Auto",
+    "gpu_device": "Auto",
+    "gpu_jobs": "2"
+  },
+  "sample": true,
+  "sample_seconds": 60
+}

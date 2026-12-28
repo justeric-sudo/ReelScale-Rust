@@ -1,0 +1,15 @@
+/target/
+/dist/
+/tools/
+/Data/
+/Output/
+*.pfx
+*.p12
+*.pem
+*.key
+*.exe
+*.zip
+*.mp4
+*.mkv
+*.mov
+__pycache__/

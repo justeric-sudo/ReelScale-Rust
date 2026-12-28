@@ -1,0 +1,14 @@
+ReelScale 0.9.0 validation
+PASS: Windows x64 GNU release cross-build, GUI and terminal subsystems.
+PASS: 30 Rust tests on Linux including actual synthetic FFmpeg integration.
+Integration: FFprobe source metadata, 5-second random sample, synchronized
+silent side-by-side comparison (1280x360), CPU encoder compatibility,
+pause/resume at a file boundary, collision-safe verified saved outputs.
+Disk reserve and rolling ETA: pure logic checks; Windows free-space API,
+Windows UI interaction, live GPU/AI models and shutdown not runtime-tested.
+The GitHub workflow is prepared and syntax-checked, not run on GitHub.
+No SignPath approval, digital signature or SmartScreen verdict obtained.
+The portable archive does not bundle external tools, models or GPU runtimes.
+Rust crate license metadata reviewed against the exact locked versions;
+see LICENSE, THIRD-PARTY-NOTICES.txt and licenses/. This does not warrant
+third-party model weights, proprietary driver licenses or patent clearance.

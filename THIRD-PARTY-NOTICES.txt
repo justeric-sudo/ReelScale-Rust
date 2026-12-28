@@ -1,0 +1,121 @@
+REELSCALE — THIRD-PARTY NOTICES AND DISTRIBUTION NOTES
+Version 0.9.0
+
+CLASSIC RETRO GUI
+ReelScale is independently developed. It has its own application name,
+original film-reel/upscaling-arrow icon, UI layout and source code. Its
+retro desktop styling uses ordinary controls and bevels through native
+Windows APIs. It does not include Microsoft operating-system artwork,
+logos, screenshots, extracted Microsoft icon files or font files.
+Microsoft and Windows are trademarks of the Microsoft group of companies.
+ReelScale is not affiliated with or endorsed by Microsoft or Apple.
+The Platinum-inspired theme is an original retro visual treatment; it does not
+include Apple system artwork, logos, fonts or icon files. Mac OS is referenced
+only to describe the historical design inspiration.
+
+The app uses the installed operating system's fonts, standard controls
+and API-provided system UI elements. It does not redistribute those assets.
+
+SOFTWARE DISTRIBUTION
+The original ReelScale source, original artwork and documentation are
+licensed under MIT (see LICENSE). The adapted MMagic code retains its
+Apache-2.0 license; Cargo metadata identifies both licenses. Original
+ReelScale may be used, modified and distributed at no license charge,
+including commercially, subject to preservation of applicable notices.
+The license does not grant trademark, patent, model-weight or third-party
+runtime rights that the project does not control.
+
+The original code is distinct from independently licensed dependencies.
+See licenses/RUST-DEPENDENCIES.txt and the license files supplied in
+licenses/. The embedded RealBasicVSR architecture adaptation retains
+its OpenMMLab copyright notice and Apache-2.0 license (see
+licenses/MMAGIC-LICENSE.txt in the portable package and
+advanced/MMAGIC-LICENSE.txt in the source package).
+
+EXTERNAL TOOLS
+The portable archive does not bundle FFmpeg, FFprobe, the external
+Real-ESRGAN/RIFE executables, the model weights, Python runtime or AI
+wheel packages. Optional components are downloaded from upstream
+publishers after user approval. Each component retains its own license. Tool updates
+install/check FFmpeg/FFprobe and Real-ESRGAN only; they do not update
+ReelScale. Advanced models and runtimes are installed on demand.
+
+* FFmpeg / FFprobe — executed as separate command-line tools.
+  The default Gyan Windows Essentials builds are identified by their
+  publisher as GPLv3. If you redistribute those binaries, comply with
+  their GPL obligations, including corresponding source and notices.
+  Do not assume that every FFmpeg build is LGPL.
+  https://www.ffmpeg.org/legal.html
+  https://www.gyan.dev/ffmpeg/builds/
+  https://github.com/GyanD/codexffmpeg/releases
+  https://github.com/FFmpeg/FFmpeg
+
+* Real-ESRGAN — code BSD-3-Clause; review the downloaded NCNN package,
+  its dependencies, and model-specific permissions before redistributing.
+  https://github.com/xinntao/Real-ESRGAN
+  https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE
+  https://github.com/nihui/realesrgan-ncnn-vulkan
+
+* RIFE NCNN Vulkan — upstream code MIT. Model weights and included
+  dependency/runtime files may carry their own notices and conditions.
+  https://github.com/nihui/rife-ncnn-vulkan
+  https://github.com/nihui/rife-ncnn-vulkan/blob/master/LICENSE
+
+* BSRGAN — darktable's BSRGAN ONNX model documentation identifies the
+  model license as Apache-2.0. Review the specific release and its
+  training-data/provenance notes.
+  https://github.com/cszn/BSRGAN
+  https://github.com/darktable-org/darktable-ai/tree/master/models/upscale-bsrgan
+
+* RealBasicVSR / MMagic — OpenMMLab MMagic code Apache-2.0; checkpoint
+  terms should be checked separately.
+  https://github.com/ckkelvinchan/RealBasicVSR
+  https://github.com/open-mmlab/mmagic/blob/main/LICENSE
+
+* Optional AI runtimes and package manager (Python, uv, PyTorch, Pillow,
+  NumPy, ONNX Runtime, DirectML, CUDA, TensorRT) have individual licenses.
+  DirectML, CUDA, TensorRT, Windows and GPU driver components may be proprietary. They are not distributed by ReelScale. Check actual installed distributions and any proprietary runtime terms
+  before redistribution. Keep all notices.
+  https://www.python.org/about/legal/
+  https://github.com/astral-sh/uv
+  https://github.com/pytorch/pytorch
+  https://github.com/python-pillow/Pillow
+  https://github.com/numpy/numpy
+  https://github.com/microsoft/onnxruntime
+  https://learn.microsoft.com/windows/ai/directml/
+  https://developer.nvidia.com/cuda-toolkit
+  https://developer.nvidia.com/tensorrt
+
+BUILD TOOLCHAIN
+The Windows GNU package is built from the provided Rust sources using Rust,
+MinGW-w64 and GCC. Native Windows APIs and system DLLs are supplied by the
+operating system. MinGW/GCC copyright and license notices, including the
+runtime exception where applicable, are in licenses/mingw-w64/.
+See https://www.rust-lang.org/policies/licenses and https://www.mingw-w64.org/.
+The lockfile and licenses/RUST-DEPENDENCIES.txt document the Rust crates.
+
+PUBLIC RELEASE CONSIDERATIONS
+The separation of the launcher from separately executed tools does
+not in itself guarantee license compliance. Review the distribution
+model, exact versions, dependencies, notices and applicable codec/model
+rights before publishing. Downloading tools separately avoids bundling
+their binaries in this package; redistribution of the downloaded tools
+can create additional obligations. H.264/HEVC may involve third-party
+patent rights; a free software license is not a patent clearance guarantee.
+Repository licenses do not automatically establish separate model-weight
+rights. Use only models or runtimes you are entitled to use. A signing
+provider determines eligibility; no universal free-of-charge or 
+open-source claim is made for optional proprietary system components.
+
+References:
+Microsoft Trademark and Brand Guidelines:
+https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks
+Microsoft Copyrighted Content:
+https://www.microsoft.com/en-us/legal/intellectualproperty/copyright/permissions
+Malaysia Copyright Act 1987, section 7(2A):
+https://www.kpdn.gov.my/images/2024/awam/akta/myipo/Act%20332.pdf
+Open Source Initiative, Open Source Definition:
+https://opensource.org/osd
+
+These notices are an informational summary, not legal advice or a
+substitute for the complete upstream license texts.

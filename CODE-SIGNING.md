@@ -1,0 +1,56 @@
+# Code signing policy
+
+**Status: unsigned development release.** No certificate, SignPath account,
+approval, or signed Windows executable is represented as already obtained.
+A public repository and verified GitHub commit do not themselves sign an EXE.
+
+## Proposed free open-source signing process
+The project owner should apply to [SignPath Foundation](https://signpath.org/)
+after the source and an unsigned release are publicly available, and confirm
+eligibility under its [terms](https://signpath.org/terms). If accepted, publish
+the provider's required attribution on the public home and download pages:
+free code signing provided by [SignPath.io](https://about.signpath.io/), with
+certificate by [SignPath Foundation](https://signpath.org/). Do not claim
+provider sponsorship until acceptance.
+
+Before requesting a signature, the repository owner must identify the actual
+committers, reviewers and release approvers by GitHub usernames or permission
+groups, enable MFA, require review for outside contributions and protect release
+tags/default branch. These roles must be assigned to real maintainers; this
+document is not a representation that the roles are already assigned.
+See [Privacy policy](PRIVACY.md) and [Security policy](SECURITY.md).
+
+## Build and signing
+1. Create a public GitHub repository and upload the contents of the source
+   folder, including hidden .github files, Cargo.lock and all license notices.
+   Do not upload tools/, Data/, Output/, private keys, passwords or media.
+2. Review the source; publish an unsigned release using the GitHub workflow.
+   The workflow builds both Windows executables on GitHub-hosted runners using
+   the locked Cargo dependency graph and tests the release. Build provenance is
+   an attestation, not Windows Authenticode.
+3. Apply to SignPath. If approved, install its GitHub app and create the
+   organization/project, signing policy and artifact configuration for TWO
+   project-owned executable files, ReelScale-gui.exe and ReelScale-terminal.exe,
+   at the root of a ZIP. Do not sign downloaded upstream engines.
+4. Configure a GitHub environment called release-signing with restricted
+   deployable tags and required reviewers where available. In that environment
+   set these values as variables: SIGNPATH_ORGANIZATION_ID,
+   SIGNPATH_PROJECT_SLUG, SIGNPATH_POLICY_SLUG. Add SIGNPATH_API_TOKEN as a
+   secret. Never include signing credentials in source or artifacts.
+5. The optional signing workflow uploads the just-built two EXEs as an artifact
+   and submits them for provider approval. On success it downloads the signed
+   executables, creates a portable ZIP and generates new hashes.
+6. Verify both signed executables on a clean Windows machine using PowerShell:
+   Get-AuthenticodeSignature .\ReelScale-gui.exe
+   Get-AuthenticodeSignature .\ReelScale-terminal.exe
+   Check status Valid and the expected publisher. Verify published SHA-256
+   hashes. Do not replace signed files after verification. Publish the signed ZIP
+   and matching checksums, not the unsigned intermediate artifact.
+
+Provider and workflow reference:
+https://docs.signpath.io/trusted-build-systems/github
+https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations
+
+Authenticode signatures can establish publisher identity and integrity; they
+do not guarantee SmartScreen reputation, Defender acceptance or every user's
+organization policy. Signing service eligibility and fees can change.

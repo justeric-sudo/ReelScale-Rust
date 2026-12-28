@@ -1,0 +1,1 @@
+Windows import-library crates from the winapi project; declared MIT/Apache-2.0, companion project notices retained.
