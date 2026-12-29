@@ -13,11 +13,19 @@ free code signing provided by [SignPath.io](https://about.signpath.io/), with
 certificate by [SignPath Foundation](https://signpath.org/). Do not claim
 provider sponsorship until acceptance.
 
-Before requesting a signature, the repository owner must identify the actual
-committers, reviewers and release approvers by GitHub usernames or permission
-groups, enable MFA, require review for outside contributions and protect release
-tags/default branch. These roles must be assigned to real maintainers; this
-document is not a representation that the roles are already assigned.
+## Maintainer responsibilities
+
+ReelScale is maintained by one developer, [justeric-sudo](https://github.com/justeric-sudo).
+- Author / committer: justeric-sudo.
+- Reviewer of outside contributions: justeric-sudo.
+- Release and signature approver: justeric-sudo.
+
+The maintainer confirms that GitHub two-factor authentication is enabled.
+SignPath multi-factor authentication, service approval, and signing setup are
+not yet complete. Outside contributions must be reviewed by the maintainer
+before merging. All signing requests require manual release approval; no
+automatic signature approval is intended. Repository branch and tag
+protection must be checked and configured before requesting signatures.
 See [Privacy policy](PRIVACY.md) and [Security policy](SECURITY.md).
 
 ## Build and signing
