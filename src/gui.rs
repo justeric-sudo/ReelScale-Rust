@@ -8,7 +8,7 @@ use windows_sys::Win32::{
     Foundation::*,
     Graphics::Gdi::*,
     System::{Console::*, LibraryLoader::GetModuleHandleW, SystemServices::{SS_LEFT, SS_NOPREFIX, SS_OWNERDRAW}},
-    UI::{Controls::*, Input::KeyboardAndMouse::{EnableWindow, SetFocus, GetFocus, IsWindowEnabled, VK_F10, VK_LEFT, VK_RIGHT, VK_DOWN},
+    UI::{Controls::*, Input::KeyboardAndMouse::{EnableWindow, SetFocus, GetFocus, GetKeyState, IsWindowEnabled, VK_CONTROL, VK_SHIFT, VK_F12, VK_F10, VK_LEFT, VK_RIGHT, VK_DOWN},
         Shell::{DragAcceptFiles, DragFinish, DragQueryFileW, ShellExecuteW, SetWindowSubclass, DefSubclassProc, RemoveWindowSubclass}, WindowsAndMessaging::*},
 };
 use std::os::windows::ffi::{OsStringExt,OsStrExt};
@@ -19,7 +19,9 @@ const AI_ROW:i32=22;
 const SOURCE_INFO:u16=151;const COMPARE:u16=152;const PAUSE:u16=153;const COMPAT:u16=154;const PRESET_FIRST:u16=330;
 const MENU_HEIGHT:i32=26;
 const MENU_FIRST:u16=140;
-const MENU_NAMES:[&str;4]=["&File","&Tools","&View","&Help"];
+const MENU_NAMES:[&str;5]=["&File","&Tools","&View","&Help","&Developer"];
+const DEVELOPER_MENU:usize=4;
+const DEVELOPER_TOGGLE:u16=170;const DEVELOPER_LOCAL:u16=171;const DEVELOPER_MEDIA:u16=172;const DEVELOPER_COMPAT:u16=173;
 const WHITE_RGB:u32=0xffffff;
 const HEADER_ID: u16 = 117;
 const OUTPUT_ID: u16 = 118;
@@ -98,7 +100,8 @@ struct Gui {
     scale: f64,
     layout_offset: i32,
     menu: HMENU,
-    menu_buttons:[HWND;4],
+    menu_buttons:[HWND;5],
+    developer_visible:bool,
     font: HFONT,
     title_font: HFONT,
     bold_font:HFONT,
@@ -152,7 +155,7 @@ impl Gui {
         let bold_font=CreateFontW(-(14.0*scale).round() as i32,0,0,0,700,0,0,0,1,0,0,0,0,wide("Tahoma").as_ptr());
         let title_font = CreateFontW(-(17.0*scale).round() as i32,0,0,0,700,0,0,0,1,0,0,0,0,wide("Tahoma").as_ptr());
         let tool_prefs=toolmgr::Preferences::load(&root);
-        Self { app: App::new(root), h:null_mut(), inst, scale,layout_offset:0,menu,menu_buttons:[null_mut();4],
+        Self { app: App::new(root), h:null_mut(), inst, scale,layout_offset:0,menu,menu_buttons:[null_mut();5],developer_visible:false,
             font,title_font,bold_font,header:null_mut(),queue:null_mut(),queue_count:null_mut(),combos:[null_mut();10],tabs:[null_mut();3],tab_controls:std::array::from_fn(|_|Vec::new()),active_tab:0,mode_label:null_mut(),mode_description:null_mut(),encoder_selected:null_mut(),encoder_active:null_mut(),ai_status:null_mut(),info_button:null_mut(),aux:None,test_duration:null_mut(),
             denoise:null_mut(),sharpen:null_mut(),output:null_mut(),log:null_mut(),status:null_mut(),timing:null_mut(),
             file_label:null_mut(),total_label:null_mut(),file_bar:null_mut(),total_bar:null_mut(),note:null_mut(),tools_label:null_mut(),tools_detail:null_mut(),
@@ -210,10 +213,11 @@ impl Gui {
         // Draw the menu strip inside the client area. Windows no longer paints
         // a separate white non-client menu bar over the active palette.
         let mut x=8;
-        for (i,(title,width)) in MENU_NAMES.iter().zip([54,63,58,58]).enumerate(){
+        for (i,(title,width)) in MENU_NAMES.iter().zip([54,63,58,58,96]).enumerate(){
             self.menu_buttons[i]=self.child("BUTTON",title,MENU_FIRST+i as u16,WS_TABSTOP|BS_PUSHBUTTON as u32,0,x,1,width,23);
             x+=width;
         }
+        ShowWindow(self.menu_buttons[DEVELOPER_MENU],SW_HIDE);
         self.layout_offset=MENU_HEIGHT;
         // ReelFetch's compact, tabbed workspace structure, implemented using
         // native Win32 controls. Original ReelScale text and icon stay intact.
@@ -498,6 +502,10 @@ impl Gui {
                     let sub=GetSubMenu(view,section);
                     for i in 0..count{EnableMenuItem(sub,(base as usize+i) as u32,flags);}
                 }
+                let developer=GetSubMenu(self.menu,DEVELOPER_MENU as i32);
+                for id in [DEVELOPER_LOCAL,DEVELOPER_MEDIA,DEVELOPER_COMPAT]{
+                    EnableMenuItem(developer,id as u32,flags);
+                }
                 // Native popups read their current enabled state when opened.
             }
             self.last_menu_enabled=Some(menu_enabled);
@@ -634,6 +642,15 @@ Tool downloads require approval. Backups are stored alongside replaced tool fold
         };
     }
     unsafe fn command(&mut self,id:u16,notify:u16){
+        if id==DEVELOPER_TOGGLE{
+            self.developer_visible=!self.developer_visible;
+            let button=self.menu_buttons[DEVELOPER_MENU];
+            if !self.developer_visible&&GetFocus()==button{SetFocus(self.menu_buttons[0]);}
+            ShowWindow(button,if self.developer_visible{SW_SHOWNA}else{SW_HIDE});
+            InvalidateRect(self.h,null(),1);
+            return
+        }
+        if [DEVELOPER_LOCAL,DEVELOPER_MEDIA,DEVELOPER_COMPAT].contains(&id)&&!self.developer_visible{return}
         // Menu commands and the Quit button work even while a job is active.
         if id==QUIT {self.close();return}
         if self.app.shutdown.pending(){
@@ -668,7 +685,15 @@ Tool downloads require approval. Backups are stored alongside replaced tool fold
             SOURCE_INFO if self.tool_task.is_none()=>{
                 if let Some(path)=self.app.files.get(self.app.qsel).cloned(){let t=Tools::discover(&self.app.root);self.start_aux("Source information",move|cancel|engine::inspect_source(&t,&path,cancel));}
             },
-            COMPAT if self.tool_task.is_none()=>{
+            DEVELOPER_LOCAL if self.tool_task.is_none()=>{
+                let root=self.app.root.clone();let s=self.app.settings.clone();
+                let theme=format!("Theme: {} | {}",interface::STYLE_NAMES[self.app.ui.style.index()],interface::PALETTE_NAMES[self.app.ui.palette.index()]);
+                self.start_aux("Developer diagnostics",move|cancel|crate::developer::local(&root,&s,cancel).map(|report|format!("GUI initialized | {theme}\n{report}\nVisual rendering: manual confirmation required.")));
+            },
+            DEVELOPER_MEDIA if self.tool_task.is_none()=>{
+                let t=Tools::discover(&self.app.root);self.start_aux("Synthetic video test",move|cancel|engine::developer_media_test(&t,cancel));
+            },
+            COMPAT|DEVELOPER_COMPAT if self.tool_task.is_none()=>{
                 self.pull_settings();let t=Tools::discover(&self.app.root);let s=self.app.settings.clone();self.start_aux("Compatibility test",move|cancel|engine::compatibility(&t,&s,cancel));
             },
             COMPARE if self.tool_task.is_none()=>{
@@ -846,7 +871,7 @@ impl WindowState{
         // message loop; progress, cancellation and owner-draw can keep working.
         let (button,menu)={
             let Ok(g)=self.gui.try_borrow() else{return};
-            if g.close_pending{return}
+            if g.close_pending||(index==DEVELOPER_MENU&&!g.developer_visible){return}
             (g.menu_buttons[index],GetSubMenu(g.menu,index as i32))
         };
         if button.is_null()||menu.is_null(){return}
@@ -1173,7 +1198,8 @@ unsafe extern "system" fn button_proc(h:HWND,m:u32,w:WPARAM,l:LPARAM,id:usize,_:
                 let i=menu_index.unwrap();
                 if w==VK_DOWN as usize{msg(parent,WM_COMMAND,ctl as usize,0);return 0}
                 if w==VK_LEFT as usize||w==VK_RIGHT as usize{
-                    let next=(i+if w==VK_LEFT as usize{MENU_NAMES.len()-1}else{1})%MENU_NAMES.len();
+                    let count=if IsWindowVisible(GetDlgItem(parent,(MENU_FIRST+DEVELOPER_MENU as u16) as i32))!=0{MENU_NAMES.len()}else{DEVELOPER_MENU};
+                    let next=(i+if w==VK_LEFT as usize{count-1}else{1})%count;
                     let button=GetDlgItem(parent,(MENU_FIRST+next as u16) as i32);
                     if !button.is_null(){SetFocus(button);}
                     return 0;
@@ -1378,6 +1404,12 @@ pub fn run(root:PathBuf)->i32{
         loop{
             let result=GetMessageW(&mut m,null_mut(),0,0);
             if result<=0{break}
+            // Session-only developer menu. Match initial keydown, not autorepeat.
+            // The main message loop sees child-control input as well.
+            if m.message==WM_KEYDOWN&&m.wParam==VK_F12 as usize&&(m.lParam&(1<<30))==0
+                &&GetKeyState(VK_CONTROL as i32)<0&&GetKeyState(VK_SHIFT as i32)<0{
+                msg(hwnd,WM_COMMAND,DEVELOPER_TOGGLE as usize,0);continue
+            }
             // Keep standard menu accelerators although the menu bar is now
             // client-drawn. Native popup tracking handles its own key loop.
             let menu_key=if m.message==WM_SYSCHAR{
@@ -1386,7 +1418,7 @@ pub fn run(root:PathBuf)->i32{
             else if m.message==WM_SYSKEYDOWN && (m.lParam & (1<<29))!=0{
                 char::from_u32(m.wParam as u32).and_then(|c|MENU_NAMES.iter().position(|name|interface::menu_mnemonic(name)==Some(c.to_ascii_lowercase())))
             }else{None};
-            if let Some(index)=menu_key{
+            if let Some(index)=menu_key.filter(|&i|i!=DEVELOPER_MENU||IsWindowVisible(GetDlgItem(hwnd,(MENU_FIRST+DEVELOPER_MENU as u16) as i32))!=0){
                 msg(hwnd,WM_COMMAND,(MENU_FIRST+index as u16) as usize,0);
             }else if IsDialogMessageW(hwnd,&m)==0{TranslateMessage(&m);DispatchMessageW(&m);}
         }

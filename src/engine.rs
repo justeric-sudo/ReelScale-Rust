@@ -852,6 +852,31 @@ pub fn compatibility(t:&Tools,s:&Settings,cancel:&Arc<AtomicBool>)->Result<Strin
     }else{lines.push("AI test not run: no usable video encoder.".into());}
     lines.push("A tiny successful test does not guarantee full-movie stability or VRAM capacity.".into());Ok(lines.join("\n"))
 }
+/// Diagnostic source is generated locally; never uses the user's queue or output path.
+/// A newly-created unique work directory is removed on success, failure and cancellation.
+pub fn developer_media_test(t:&Tools,cancel:&Arc<AtomicBool>)->Result<String>{
+    check(cancel)?;
+    if !t.ready(){return Ok("Synthetic media test: SKIP (FFmpeg/FFprobe missing; no download attempted)".into())}
+    let dir=t.root.join("Data").join(format!(".developer-media-{}-{}",std::process::id(),stamp()));
+    fs::create_dir_all(dir.parent().unwrap()).map_err(err)?;
+    fs::create_dir(&dir).map_err(err)?;let _cleanup=Work(dir.clone());
+    let source=dir.join("source.mkv");
+    let mut c=command(&t.ffmpeg);c.args(["-hide_banner","-v","error","-nostdin","-f","lavfi","-i","testsrc2=size=160x90:rate=12","-frames:v","24","-c:v","ffv1"]);push_path(&mut c,&source);
+    capture(&mut c,cancel,"Generate synthetic test clip")?;
+    let input=probe(t,&source,cancel)?;let v=vstream(&input)?;
+    if u(&v["width"])!=160||u(&v["height"])!=90{return Err("Synthetic input geometry mismatch".into())}
+    let mut settings=Settings::default();settings.mode="Fast".into();settings.resolution="Same as source".into();settings.codec="H264".into();settings.encoder="CPU".into();settings.container="mkv".into();settings.fps="Original".into();settings.output=dir.join("output");
+    let result=execute(Job{files:vec![source],settings,sample:false,sample_seconds:None,allow_advanced_install:false},t.clone(),cancel.clone(),|_|{});
+    check(cancel)?;
+    if result.saved!=1||result.failed!=0||result.fatal.is_some(){return Err("Synthetic CPU H264 encoding failed (check installed FFmpeg and free space).".into())}
+    let output=result.outputs.first().ok_or("No verified diagnostic output")?;
+    let info=probe(t,&output.path,cancel)?;let v=vstream(&info)?;
+    let duration=n(&info["format"]["duration"]).unwrap_or(0.0);
+    if u(&v["width"])!=160||u(&v["height"])!=90||v["codec_name"].as_str()!=Some("h264")||(duration-2.0).abs()>0.25{return Err("Synthetic output verification failed".into())}
+    drop(_cleanup);
+    if dir.exists(){return Err("Media checks passed, but temporary directory cleanup failed.".into())}
+    Ok("Synthetic source: PASS (160x90, 12 fps, 2 sec)\nCPU H264 conversion: PASS\nFFprobe output validation: PASS\nTemporary files cleaned; real queue and output unchanged.".into())
+}
 pub fn compare_sample(t:&Tools,sample:&OutputInfo,cancel:&Arc<AtomicBool>)->Result<PathBuf>{
     let start=sample.sample_start.ok_or("No completed test sample.")?;let duration=sample.sample_length.ok_or("Missing test duration.")?;
     if !start.is_finite()||start<0.0||!duration.is_finite()||duration<=0.0||duration>60.0{return Err("Invalid sample range".into())}
@@ -883,6 +908,7 @@ mod tests{
     let cancel=Arc::new(AtomicBool::new(false));let source=dir.join("source.mp4");
     let mut c=command(&tools.ffmpeg);c.args(["-v","error","-nostdin","-f","lavfi","-i","testsrc2=size=160x90:rate=12","-t","12","-c:v","libx264","-pix_fmt","yuv420p","-y"]);push_path(&mut c,&source);
     capture(&mut c,&cancel,"synthetic source").unwrap();
+    assert!(developer_media_test(&tools,&cancel).unwrap().contains("FFprobe output validation: PASS"));
     let info=inspect_source(&tools,&source,&cancel).unwrap();assert!(info.contains("160x90")&&info.contains("12.000 fps"));println!("{info}");
     let mut settings=Settings::default();settings.mode="Fast".into();settings.resolution="Same as source".into();settings.codec="H264".into();settings.encoder="CPU".into();settings.output=dir.join("out");
     let preview=execute(Job{files:vec![source.clone()],settings:settings.clone(),sample:true,sample_seconds:Some(5),allow_advanced_install:false},tools.clone(),cancel.clone(),|_|{});

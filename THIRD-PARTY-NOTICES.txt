@@ -1,5 +1,5 @@
 REELSCALE — THIRD-PARTY NOTICES AND DISTRIBUTION NOTES
-Version 0.9.0
+Version 0.9.1
 
 CLASSIC RETRO GUI
 ReelScale is independently developed. It has its own application name,

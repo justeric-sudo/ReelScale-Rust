@@ -1,4 +1,4 @@
-# ReelScale 0.9.0 — Open-source restoration workspace
+# ReelScale 0.9.1 — Open-source restoration workspace
 
 Native Rust portable video upscaler for Windows 10/11 x64, now with an
 original retro GUI with Classic Retro and Platinum-inspired styles, selectable
@@ -6,6 +6,16 @@ light color palettes, native controls and segmented progress bars. This
 independent application uses its own ReelScale branding and is not affiliated
 with or endorsed by Microsoft or Apple. It targets Windows 10/11, not Windows 3.11. No setup, PowerShell, system Python, .NET, or Rust runtime is needed.
 Optional advanced modes install their own portable Python and AI packages.
+
+## What's new in 0.9.1
+
+- Hidden session-only Developer menu: press **Ctrl+Shift+F12** to show or hide it.
+- Run local diagnostics, an isolated two-second CPU FFmpeg video conversion and
+  FFprobe verification, or encoder/AI compatibility tests. Missing tools are
+  skipped, never downloaded. Reports appear in Activity; no actual videos,
+  queue, output folder, or shutdown selection are changed.
+- Terminal equivalents: `--developer-test` and `--developer-media-test`.
+  Developer menu visibility resets when the program is closed.
 
 ## What's new in 0.9.0
 

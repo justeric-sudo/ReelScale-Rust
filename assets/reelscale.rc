@@ -1,7 +1,7 @@
 101 ICON "assets/ReelScale.ico"
 1 VERSIONINFO
-FILEVERSION 0,9,0,0
-PRODUCTVERSION 0,9,0,0
+FILEVERSION 0,9,1,0
+PRODUCTVERSION 0,9,1,0
 FILEFLAGSMASK 0x3fL
 FILEFLAGS 0x0L
 FILEOS 0x40004L
@@ -13,7 +13,7 @@ BEGIN
   BLOCK "040904b0"
   BEGIN
    VALUE "FileDescription", "ReelScale - Portable AI Video Restoration"
-   VALUE "FileVersion", "0.9.0"
+   VALUE "FileVersion", "0.9.1"
    VALUE "InternalName", "ReelScale"
 #ifdef REELSCALE_TERMINAL
    VALUE "OriginalFilename", "ReelScale-terminal.exe"
@@ -21,7 +21,7 @@ BEGIN
    VALUE "OriginalFilename", "ReelScale-gui.exe"
 #endif
    VALUE "ProductName", "ReelScale"
-   VALUE "ProductVersion", "0.9.0"
+   VALUE "ProductVersion", "0.9.1"
   END
  END
  BLOCK "VarFileInfo"
@@ -82,6 +82,14 @@ BEGIN
   MENUITEM "&About ReelScale...", 121
   MENUITEM "&Third-party notices...", 122
   MENUITEM "&Privacy policy...", 128
+ END
+ POPUP "&Developer"
+ BEGIN
+  MENUITEM "Run &local diagnostics...", 171
+  MENUITEM "&Synthetic video test...", 172
+  MENUITEM "Test &encoders / AI...", 173
+  MENUITEM SEPARATOR
+  MENUITEM "&Hide developer menu\tCtrl+Shift+F12", 170
  END
 END
 

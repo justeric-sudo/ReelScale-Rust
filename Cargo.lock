@@ -428,7 +428,7 @@ dependencies = [
 
 [[package]]
 name = "reelscale"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "crossterm",
  "ctrlc",

@@ -7,6 +7,7 @@ mod advanced;
 mod completion;
 mod interface;
 mod engine;
+mod developer;
 use engine::{Settings, Job, Tools, Event as WorkerEvent, Progress, Summary};
 use crossterm::{
     cursor::{Hide,MoveTo,Show}, event::{self,Event,KeyCode,KeyEvent,KeyEventKind,KeyModifiers},
@@ -397,6 +398,11 @@ fn main(){
             let tools=Tools::discover(&root);
             let r=if args[0]=="--source-info"{args.get(1).ok_or("Missing video path".to_owned()).and_then(|p|engine::inspect_source(&tools,Path::new(p),&cancel))}else{engine::compatibility(&tools,&load_settings(&root),&cancel)};
             match r{Ok(s)=>{println!("{s}");0},Err(e)=>{eprintln!("{e}");if cancel.load(Ordering::Relaxed){130}else{1}}}
+        },
+        Some("--developer-test")|Some("--developer-media-test")=>{
+            let cancel=Arc::new(AtomicBool::new(false));let c=cancel.clone();let _=ctrlc::set_handler(move||c.store(true,Ordering::Relaxed));
+            let report=if args[0]=="--developer-test"{developer::local(&root,&load_settings(&root),&cancel)}else{engine::developer_media_test(&Tools::discover(&root),&cancel)};
+            match report{Ok(s)=>{println!("{s}");if s.lines().any(|l|l.contains(": FAIL")){1}else{0}},Err(e)=>{eprintln!("{e}");if cancel.load(Ordering::Relaxed){130}else{1}}}
         },
         Some("--doctor")=>{let t=Tools::discover(&root);println!("FFmpeg: {} [{}]\nFFprobe: {} [{}]\nReal-ESRGAN: {} [{}]",t.ffmpeg.display(),t.ffmpeg.is_file(),t.ffprobe.display(),t.ffprobe.is_file(),t.ai.display(),t.ai.is_file());if t.ready(){0}else{1}},
         #[cfg(windows)]
