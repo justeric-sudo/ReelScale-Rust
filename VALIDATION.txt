@@ -2,7 +2,10 @@ ReelScale 0.9.1 validation
 Previous 0.9.0 GitHub Linux tests and Windows cross-build passed; hosted
 Windows terminal launch failed. This revision adds an explicit GCC runtime
 import check, static runtime linking and a more informative Windows smoke test.
-0.9.1 adds local developer diagnostics and synthetic media integration.
+0.9.1 adds local developer diagnostics and synthetic media integration. The
+first 0.9.1 build passed 31 tests and dependency import verification, but
+Windows launch on Server 2022 returned 0xC0000005. Trying Rust 1.92.0
+with the open-source GNU toolchain to investigate the loader failure.
 GitHub Actions is the authoritative build/test result for this revision.
 Native GUI hotkey, display rendering, hardware models and shutdown remain
 manual Windows validation tasks. No code signing performed.
