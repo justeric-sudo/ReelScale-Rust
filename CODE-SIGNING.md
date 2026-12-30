@@ -28,6 +28,30 @@ automatic signature approval is intended. Repository branch and tag
 protection must be checked and configured before requesting signatures.
 See [Privacy policy](PRIVACY.md) and [Security policy](SECURITY.md).
 
+## Automatic preview publication
+
+The [published v0.9.1 preview](https://github.com/justeric-sudo/ReelScale-Rust/releases/tag/v0.9.1)
+is unsigned. For future versions, a new, deliberately created tag of the form
+`vMAJOR.MINOR.PATCH` on reviewed main-branch history is the maintainer's
+publication decision. The tag must match Cargo.toml's package version.
+
+The Windows portable build workflow performs the existing tests, builds and
+attests the portable package, and runs the Windows terminal smoke job.
+Only after both jobs pass, a separate tag-only publication job verifies the
+source commit, SHA-256 manifest and ZIP, then creates a new unsigned GitHub
+pre-release with the portable archive and SHA256SUMS.txt. It never updates an
+existing release, and ordinary main-branch pushes, pull requests and forced
+tag moves do not publish. The manually dispatched Publish unsigned preview
+workflow remains available for deliberately selected unsigned builds.
+
+This automatic publication mode is for unsigned previews only. Once SignPath
+is approved and signed releases are ready, set the repository Actions
+variable `REELSCALE_SIGNED_ONLY` to `true` before creating further
+version tags. Do not run the manual unsigned publication workflow for signed
+release versions. Signing requests and signed-release approval remain manual
+under the service's terms. At that point review the signed-release publishing
+job and the provider policy before enabling any new signed-publication flow.
+
 ## Build and signing
 1. Create a public GitHub repository and upload the contents of the source
    folder, including hidden .github files, Cargo.lock and all license notices.
