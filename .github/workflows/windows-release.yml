@@ -83,6 +83,83 @@ jobs:
             $p = Start-Process -FilePath $exe -ArgumentList $arg -Wait -PassThru -NoNewWindow
             if ($p.ExitCode -ne 0) { throw "Terminal $arg failed: exit $($p.ExitCode) (0x$('{0:X8}' -f $p.ExitCode))" }
           }
+  publish-preview:
+    # Creating a new version tag is the maintainer's explicit publication decision.
+    # Ordinary commits, pull requests, re-dispatches and forced tag moves never publish.
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created == true && github.event.forced == false && github.event.repository.private == false && vars.REELSCALE_SIGNED_ONLY != 'true'
+    needs: [build, windows-smoke]
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    concurrency:
+      group: reelscale-preview-${{ github.ref_name }}
+      cancel-in-progress: false
+    env:
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+      SOURCE_COMMIT: ${{ github.sha }}
+    steps:
+      - name: Verify new version tag and reviewed source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          resolved=$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)
+          [[ "$resolved" == "$SOURCE_COMMIT" ]]
+          ancestry=$(gh api "repos/$GH_REPO/compare/$SOURCE_COMMIT...main" --jq .status)
+          [[ "$ancestry" == "identical" || "$ancestry" == "ahead" ]]
+          version=$(gh api --method GET "repos/$GH_REPO/contents/Cargo.toml" -f ref="$SOURCE_COMMIT" --jq .content | base64 -d | python3 -c 'import sys,tomllib; print(tomllib.loads(sys.stdin.read())["package"]["version"])')
+          [[ "$TAG" == "v$version" ]]
+          printf 'VERSION=%s\n' "$version" >> "$GITHUB_ENV"
+      - name: Download tested unsigned artifact from this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: reelscale-windows-unsigned
+          path: release
+      - name: Verify ZIP and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release
+          zip="ReelScale-$VERSION-Windows-x64-Portable.zip"
+          test -f "$zip"
+          test -f SHA256SUMS.txt
+          # The manifest must describe only the exact expected ZIP.
+          sha256sum "$zip" | cmp - SHA256SUMS.txt
+          unzip -tq "$zip"
+          unzip -Z1 "$zip" > entries.txt
+          grep -Fxq 'ReelScale/ReelScale-gui.exe' entries.txt
+          grep -Fxq 'ReelScale/ReelScale-terminal.exe' entries.txt
+      - name: Publish immutable-by-policy unsigned preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          resolved=$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)
+          [[ "$resolved" == "$SOURCE_COMMIT" ]]
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release already exists; no published files were changed."
+            exit 0
+          fi
+          cat > release-notes.md <<EOF
+          ReelScale is a portable native Rust video restoration and upscaling application for Windows 10/11 x64. This is an unsigned preview, not a digitally signed production release.
+
+          Extract the portable ZIP and launch ReelScale-gui.exe or ReelScale-terminal.exe. External tools and AI model weights are not bundled. Verify the ZIP against SHA256SUMS.txt. Do not bypass operating-system security warnings.
+
+          Automated build tests and the Windows terminal smoke check passed. GUI rendering, the developer shortcut and GPU-specific AI modes still require appropriate manual Windows validation.
+
+          [Source and changelog](https://github.com/$GH_REPO/tree/$SOURCE_COMMIT) · [Build and tests](https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID)
+
+          [Code signing policy](https://github.com/$GH_REPO/blob/main/CODE-SIGNING.md) · [Privacy policy](https://github.com/$GH_REPO/blob/main/PRIVACY.md)
+
+          This build has no Authenticode signature.
+          EOF
+          gh release create "$TAG" "release/ReelScale-$VERSION-Windows-x64-Portable.zip" release/SHA256SUMS.txt --verify-tag --title "ReelScale $VERSION — Windows portable preview" --notes-file release-notes.md --prerelease
   sign:
     if: github.event_name == 'workflow_dispatch' && inputs.sign && startsWith(github.ref, 'refs/tags/v')
     needs: [build, windows-smoke]
