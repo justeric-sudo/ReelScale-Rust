@@ -48,8 +48,13 @@ jobs:
           test -f SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
           unzip -tq "$zip"
-          unzip -Z1 "$zip" | grep -qE '(^|/)ReelScale-gui\.exe$'
-          unzip -Z1 "$zip" | grep -qE '(^|/)ReelScale-terminal\.exe$'
+          unzip -Z1 "$zip" > entries.txt
+          grep -Fxq 'ReelScale-gui.exe' entries.txt
+          grep -Fxq 'ReelScale-terminal.exe' entries.txt
+          grep -Fxq 'THIRD-PARTY-NOTICES.txt' entries.txt
+          if grep -q '^ReelScale/' entries.txt; then
+            echo 'Unexpected enclosing ReelScale folder'; exit 1
+          fi
       - name: Publish only a new unsigned pre-release
         shell: bash
         run: |
@@ -65,7 +70,7 @@ jobs:
           cat > release-notes.md <<EOF
           ReelScale is a portable native Rust video restoration and upscaling application for Windows 10/11 x64. This is an unsigned, non-production preview.
 
-          Extract the ZIP and launch ReelScale-gui.exe or ReelScale-terminal.exe. External tools and AI model weights are not bundled. Verify the download against SHA256SUMS.txt. Do not bypass security warnings.
+          Extract the ZIP directly into a dedicated folder (there is no enclosing ReelScale folder) and launch ReelScale-gui.exe or ReelScale-terminal.exe. External tools and AI model weights are not bundled. Verify the download against SHA256SUMS.txt. Do not bypass security warnings.
 
           The automated tests and Windows terminal smoke job passed. Interactive GUI, developer hotkey and GPU-specific AI processing still require manual Windows verification.
 

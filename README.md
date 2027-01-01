@@ -1,4 +1,4 @@
-# ReelScale 0.9.1 — Open-source restoration workspace
+# ReelScale 0.9.2 — Open-source restoration workspace
 
 Native Rust portable video upscaler for Windows 10/11 x64, now with an
 original retro GUI with Classic Retro and Platinum-inspired styles, selectable
@@ -6,6 +6,14 @@ light color palettes, native controls and segmented progress bars. This
 independent application uses its own ReelScale branding and is not affiliated
 with or endorsed by Microsoft or Apple. It targets Windows 10/11, not Windows 3.11. No setup, PowerShell, system Python, .NET, or Rust runtime is needed.
 Optional advanced modes install their own portable Python and AI packages.
+
+## What's new in 0.9.2
+
+- Portable ZIPs extract directly into the chosen destination: both EXEs, documentation,
+  checksums, `assets/` and `licenses/` are at the archive root. There is no redundant
+  enclosing `ReelScale/` folder. Existing `tools/`, `Data/` and `Output/` are not bundled.
+- Both unsigned preview publication paths verify the root layout; the shared
+  packager also applies this layout to future signed archives. No processing or UI changes.
 
 ## What's new in 0.9.1
 
@@ -240,14 +248,19 @@ Windows x64 executables are cross-compiled; actual Windows GUI and OS shutdown m
 
 ## Install or update
 
-1. Close the old ReelScale application.
-2. Back up and remove the old ReelScale.exe / ReelScale-Terminal.exe from the active folder (the filenames changed); then extract the update ZIP and copy
-   **ReelScale-gui.exe**, **THIRD-PARTY-NOTICES.txt**, **licenses/**, and
-   (if used) **ReelScale-terminal.exe** into your existing ReelScale directory.
-3. Retain any existing **tools/**, **Data/** and **Output/** directories.
-   The ZIP contains the portable app and icon; missing tools require approval before download.
-4. Double-click ReelScale-gui.exe to launch the new desktop window.
-   Update any desktop shortcuts to the new filename. A fresh installation prompts to download missing tools now or install manually / later.
+1. Close any running ReelScale instance.
+2. For a new installation, create or choose a dedicated ReelScale directory.
+   For an update, choose your existing ReelScale directory and back up your data.
+3. Extract the ZIP directly into that directory using **Extract All** (or your
+   archive manager). Both executables and documentation are at the archive
+   root; there is no additional enclosing ReelScale folder. Replace older
+   program files when prompted.
+4. Retain the existing **tools/**, **Data/** and **Output/** directories; these
+   are not included in the archive. Remove obsolete legacy ReelScale.exe /
+   ReelScale-Terminal.exe after backing them up. A fresh installation prompts
+   before downloading missing tools.
+5. Double-click **ReelScale-gui.exe** to launch, or use **ReelScale-terminal.exe**.
+   Update old desktop shortcuts if needed.
 
 ## Tool installation and update reminders
 
